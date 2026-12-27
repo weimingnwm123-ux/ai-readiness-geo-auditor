@@ -1,0 +1,20 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "AI Readiness & GEO Audit Output",
+  "description": "Structured AI search readiness scores, AI crawler access matrix, llms.txt validation, and prioritized GEO recommendations for each audited domain.",
+  "type": "object",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "GEO Audit Summary Table",
+      "description": "Tabular overview of scores, grades, llms.txt presence, AI bot permissions, and top issues.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    },
+    "results": {
+      "type": "string",
+      "title": "Full JSON Audit Dataset",
+      "description": "Complete per-domain JSON records including robots.txt bot matrix, JSON-LD types, sitemap stats, and recommendations.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
