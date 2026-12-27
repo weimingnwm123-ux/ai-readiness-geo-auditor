@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "ai-readiness-geo-auditor",
+  "title": "AI Readiness, llms.txt & GEO Technical Auditor",
+  "description": "Batch-audit websites for ChatGPT, Claude, Perplexity & Google AI search readiness. Checks llms.txt, robots.txt AI crawler permissions, JSON-LD schema, SSR text-to-HTML ratio, and sitemaps using pure HTTP (no heavy browser).",
+  "version": "1.0",
+  "buildTag": "latest",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 512,
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}

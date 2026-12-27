@@ -1,0 +1,47 @@
+{
+  "title": "AI Readiness & GEO Technical Auditor Input",
+  "description": "Provide one or more domains or URLs to audit for AI search readiness (llms.txt, GPTBot/ClaudeBot/PerplexityBot access, JSON-LD schema, sitemap, and SSR readability).",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Domains or URLs to Audit",
+      "type": "array",
+      "description": "List of domains (e.g. stripe.com) or full URLs (e.g. https://headermock.dev/) to audit in parallel.",
+      "editor": "stringList",
+      "prefill": [
+        "https://developers.cloudflare.com",
+        "https://docs.anthropic.com"
+      ]
+    },
+    "concurrency": {
+      "title": "Max Parallel Audits",
+      "type": "integer",
+      "description": "How many domains to audit concurrently (pure HTTP, low memory). Default: 8.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 25
+    },
+    "timeoutMs": {
+      "title": "Per-Request Timeout (ms)",
+      "type": "integer",
+      "description": "HTTP timeout in milliseconds for each sub-check (HTML, robots.txt, llms.txt, sitemap.xml). Default: 10000.",
+      "default": 10000,
+      "minimum": 2000,
+      "maximum": 30000
+    },
+    "checkLlmsFull": {
+      "title": "Also Check /llms-full.txt",
+      "type": "boolean",
+      "description": "Verify whether /llms-full.txt exists and estimate its token count.",
+      "default": true
+    },
+    "includeRawSnippets": {
+      "title": "Include llms.txt Preview Snippet",
+      "type": "boolean",
+      "description": "Include the first 500 characters of /llms.txt in output for quick inspection.",
+      "default": false
+    }
+  },
+  "required": ["urls"]
+}

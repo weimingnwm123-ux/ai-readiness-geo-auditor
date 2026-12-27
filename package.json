@@ -1,0 +1,17 @@
+{
+  "name": "ai-readiness-geo-auditor",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Fast pure-HTTP AI Readiness, llms.txt, AI Crawler (GPTBot/ClaudeBot/PerplexityBot) & GEO Technical Auditor Actor for Apify Store & MCP.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "apify": "^3.2.6"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

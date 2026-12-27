@@ -1,0 +1,36 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "GEO Audit Summary",
+      "transformation": {
+        "fields": [
+          "domain",
+          "aiReadinessScore",
+          "grade",
+          "httpStatus",
+          "ttfbMs",
+          "llmsTxtExists",
+          "aiBotsAllowedCount",
+          "schemaTypes",
+          "topIssues"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "aiReadinessScore": { "label": "Score (/100)", "format": "number" },
+          "grade": { "label": "Grade", "format": "text" },
+          "httpStatus": { "label": "HTTP", "format": "number" },
+          "ttfbMs": { "label": "TTFB (ms)", "format": "number" },
+          "llmsTxtExists": { "label": "llms.txt", "format": "boolean" },
+          "aiBotsAllowedCount": { "label": "AI Bots Allowed (/7)", "format": "number" },
+          "schemaTypes": { "label": "JSON-LD Types", "format": "array" },
+          "topIssues": { "label": "Top Issues", "format": "array" }
+        }
+      }
+    }
+  }
+}
