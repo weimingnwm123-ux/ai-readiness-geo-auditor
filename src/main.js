@@ -1,6 +1,13 @@
 import { Actor } from 'apify';
 import { auditUrl } from './auditor.js';
 
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught exception:', err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled rejection:', err);
+});
+
 await Actor.init();
 
 const input = (await Actor.getInput()) || {};

@@ -23,7 +23,37 @@ export function normalizeTarget(raw) {
   };
 }
 
-async function safeFetch(url, timeoutMs) {
+async function readCappedText(res, maxBytes) {
+  if (!res.body) return { text: '', totalBytes: 0, truncated: false };
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  let truncated = false;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        if (received + value.byteLength > maxBytes) {
+          const remain = maxBytes - received;
+          if (remain > 0) chunks.push(value.subarray(0, remain));
+          received += remain;
+          truncated = true;
+          await reader.cancel().catch(() => {});
+          break;
+        }
+        chunks.push(value);
+        received += value.byteLength;
+      }
+    }
+  } finally {
+    reader.releaseLock?.();
+  }
+  const merged = Buffer.concat(chunks.map((c) => Buffer.from(c.buffer, c.byteOffset, c.byteLength)));
+  return { text: merged.toString('utf8'), totalBytes: received, truncated };
+}
+
+async function safeFetch(url, timeoutMs, maxBytes = 512 * 1024) {
   const start = Date.now();
   try {
     const res = await fetch(url, {
@@ -35,12 +65,15 @@ async function safeFetch(url, timeoutMs) {
       },
       signal: AbortSignal.timeout(timeoutMs),
     });
-    const text = await res.text();
+    const contentLengthHeader = Number(res.headers.get('content-length') || 0);
+    const { text, totalBytes, truncated } = await readCappedText(res, maxBytes);
     return {
       ok: res.ok,
       status: res.status,
       finalUrl: res.url,
       contentType: (res.headers.get('content-type') || '').toLowerCase(),
+      contentLength: contentLengthHeader > 0 ? contentLengthHeader : totalBytes,
+      truncated,
       ttfbMs: Date.now() - start,
       text,
       error: null,
@@ -51,6 +84,8 @@ async function safeFetch(url, timeoutMs) {
       status: 0,
       finalUrl: url,
       contentType: '',
+      contentLength: 0,
+      truncated: false,
       ttfbMs: Date.now() - start,
       text: '',
       error: err?.name === 'TimeoutError' ? `Timeout after ${timeoutMs}ms` : String(err?.message || err),
@@ -144,12 +179,13 @@ function analyzeLlmsTxt(res, includeRawSnippets) {
   const hasH1Title = /^#\s+\S+/m.test(text);
   const hasSummaryBlockquote = /^>\s+\S+/m.test(text);
   const links = text.match(/\[[^\]]+\]\(https?:\/\/[^)]+\)/g) || [];
-  const bytes = Buffer.byteLength(text, 'utf8');
-  const estimatedTokens = Math.ceil(text.length / 4);
+  const bytes = res.contentLength > 0 ? res.contentLength : Buffer.byteLength(text, 'utf8');
+  const estimatedTokens = Math.ceil(bytes / 4);
   return {
     exists: true,
     httpStatus: res.status,
     bytes,
+    truncatedSample: Boolean(res.truncated),
     estimatedTokens,
     hasH1Title,
     hasSummaryBlockquote,
@@ -379,10 +415,10 @@ export async function auditUrl(rawUrl, options = {}) {
   const target = normalizeTarget(rawUrl);
 
   const [htmlRes, robotsRes, llmsRes, llmsFullRes] = await Promise.all([
-    safeFetch(target.targetUrl, timeoutMs),
-    safeFetch(`${target.origin}/robots.txt`, timeoutMs),
-    safeFetch(`${target.origin}/llms.txt`, timeoutMs),
-    checkLlmsFull ? safeFetch(`${target.origin}/llms-full.txt`, timeoutMs) : Promise.resolve(null),
+    safeFetch(target.targetUrl, timeoutMs, 512 * 1024),
+    safeFetch(`${target.origin}/robots.txt`, timeoutMs, 128 * 1024),
+    safeFetch(`${target.origin}/llms.txt`, timeoutMs, 256 * 1024),
+    checkLlmsFull ? safeFetch(`${target.origin}/llms-full.txt`, timeoutMs, 64 * 1024) : Promise.resolve(null),
   ]);
 
   const robotsFound = isLikelyPlainTextOrMarkdown(robotsRes);
@@ -391,7 +427,7 @@ export async function auditUrl(rawUrl, options = {}) {
     : { botAccess: Object.fromEntries(AI_BOTS.map((b) => [b, 'allowed'])), sitemaps: [] };
 
   const sitemapTarget = robots.sitemaps[0] || `${target.origin}/sitemap.xml`;
-  const sitemapRes = await safeFetch(sitemapTarget, timeoutMs);
+  const sitemapRes = await safeFetch(sitemapTarget, timeoutMs, 512 * 1024);
   const sitemap = analyzeSitemap(sitemapRes);
 
   const htmlSignals = htmlRes.ok ? extractHtmlSignals(htmlRes.text) : extractHtmlSignals('');
