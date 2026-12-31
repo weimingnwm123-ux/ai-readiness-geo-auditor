@@ -70,3 +70,19 @@ Zero headless browsers. Zero proxy bloat. Runs at ~200–600ms per domain with u
 - **SEO / GEO Agencies**: Batch-audit 500 prospect domains in under 2 minutes to generate instant AI Readiness scorecards for outreach.
 - **n8n / Make / Zapier Automations**: Enrich incoming CRM leads with their AI Search Readiness grade and missing `llms.txt` / schema gaps.
 - **Claude / Cursor / ChatGPT MCP Agents**: Connect via Apify MCP Server so your AI assistant can audit any competitor or client domain on demand.
+
+---
+
+## Live 50-SaaS Benchmark & Companion Apify Actors
+
+- **Hosted Cloud Runner (Apify Store):** [SEO & AI Readiness: `llms.txt`, AI Crawler & GEO/AEO Checker](https://apify.com/wei-devtools/ai-readiness-geo-auditor)
+- **Live 50-SaaS Interactive Benchmark:** [2026 Top 50 SaaS & AI Websites `llms.txt` & GEO Readiness Study](https://headermock.dev/research/top-50-saas-llms-txt/)
+- **Companion ATS Salary Benchmark (51 Companies, 10,718 Jobs):** [2026 AI & SaaS Hiring Benchmark](https://headermock.dev/research/ai-saas-salaries-2026/)
+- **Free Client-Side DevTools Hub:** [HAR Sanitizer, Screenshot Redactor, cURL Parser, HeaderMock & ReelDock](https://headermock.dev/tools/)
+
+### Companion Pure-HTTP Apify Store Actors (`wei-devtools`)
+
+- **[Greenhouse, Lever & Ashby Jobs Scraper — Salaries & Remote](https://apify.com/wei-devtools/ats-jobs-api-scraper)** (`from $1.05 / 1,000 jobs`)
+- **[Email, Social & Tech Stack Enricher: Website Contact Finder](https://apify.com/wei-devtools/website-contact-tech-enricher)** (`from $2.10 / 1,000 domains`)
+- **[Bulk Email Verifier & Validator: MX, SPF, DMARC & Provider](https://apify.com/wei-devtools/bulk-email-verifier-mx)** (`from $0.70 / 1,000 emails`)
+- **[Bulk URL Status, Redirect Chain & Broken Link Checker API](https://apify.com/wei-devtools/bulk-url-status-ssl-checker)** (`from $0.35 / 1,000 URLs`)
